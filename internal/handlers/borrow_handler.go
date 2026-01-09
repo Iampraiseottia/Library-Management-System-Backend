@@ -1,3 +1,4 @@
+
 package handlers
 
 import (
@@ -23,6 +24,17 @@ func NewBorrowHandler(borrowRepo *repository.BorrowRepository, bookRepo *reposit
     }
 }
 
+// Create godoc
+// @Summary Create a borrow record
+// @Tags Borrows
+// @Accept json
+// @Produce json
+// @Param request body models.BorrowRequest true "Borrow request"
+// @Success 201 {object} models.BorrowRecord
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/borrows [post]
 func (h *BorrowHandler) Create(c echo.Context) error {
     var req models.BorrowRequest
     if err := c.Bind(&req); err != nil {
@@ -70,6 +82,13 @@ func (h *BorrowHandler) Create(c echo.Context) error {
     return c.JSON(http.StatusCreated, record)
 }
 
+// GetAll godoc
+// @Summary List active borrow records
+// @Tags Borrows
+// @Produce json
+// @Success 200 {array} models.BorrowRecord
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/borrows [get]
 func (h *BorrowHandler) GetAll(c echo.Context) error {
     records, err := h.borrowRepo.GetAll()
     if err != nil {
@@ -79,6 +98,16 @@ func (h *BorrowHandler) GetAll(c echo.Context) error {
     return c.JSON(http.StatusOK, records)
 }
 
+// Return godoc
+// @Summary Return a borrowed book
+// @Tags Borrows
+// @Produce json
+// @Param id path int true "Borrow record ID"
+// @Success 200 {object} models.MessageResponse
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/borrows/{id}/return [put]
 func (h *BorrowHandler) Return(c echo.Context) error {
     id, err := strconv.Atoi(c.Param("id"))
     if err != nil {
@@ -118,6 +147,13 @@ func (h *BorrowHandler) Return(c echo.Context) error {
     return c.JSON(http.StatusOK, map[string]string{"message": "Book returned successfully"})
 }
 
+// GetOverdue godoc
+// @Summary List overdue borrow records
+// @Tags Borrows
+// @Produce json
+// @Success 200 {array} models.OverdueRecord
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/borrows/overdue [get]
 func (h *BorrowHandler) GetOverdue(c echo.Context) error {
     records, err := h.borrowRepo.GetOverdue()
     if err != nil {
@@ -127,6 +163,15 @@ func (h *BorrowHandler) GetOverdue(c echo.Context) error {
     return c.JSON(http.StatusOK, records)
 }
 
+// GetHistory godoc
+// @Summary Borrow history for a borrower
+// @Tags Borrows
+// @Produce json
+// @Param borrowerId path int true "Borrower ID"
+// @Success 200 {array} models.BorrowRecord
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/borrows/history/{borrowerId} [get]
 func (h *BorrowHandler) GetHistory(c echo.Context) error {
     id, err := strconv.Atoi(c.Param("borrowerId"))
     if err != nil {

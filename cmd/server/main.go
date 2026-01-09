@@ -1,16 +1,26 @@
-package main
+﻿package main
 
 import (
 	"log"
+	"net/http"
 
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
+	_ "github.com/yourusername/library-backend/docs"
 	"github.com/yourusername/library-backend/internal/config"
 	"github.com/yourusername/library-backend/internal/database"
 	"github.com/yourusername/library-backend/internal/handlers"
 	customMiddleware "github.com/yourusername/library-backend/internal/middleware"
+	"github.com/yourusername/library-backend/internal/models"
 	"github.com/yourusername/library-backend/internal/repository"
+	echoSwagger "github.com/swaggo/echo-swagger"
 )
+
+// @title Library Management System API
+// @version 1.0.0
+// @description REST API for managing books, borrowers, and borrow records.
+// @host localhost:8080
+// @BasePath /
 
 func main() {
     // LoAd configuration
@@ -59,15 +69,27 @@ func main() {
     api.PUT("/borrows/:id/return", borrowHandler.Return)
     api.GET("/borrows/overdue", borrowHandler.GetOverdue)
     api.GET("/borrows/history/:borrowerId", borrowHandler.GetHistory)
-    
+
+    e.GET("/swagger/*", echoSwagger.WrapHandler)
+
     // Chexck Health 
-    e.GET("/health", func(c echo.Context) error {
-        return c.JSON(200, map[string]string{"status": "ok"})
-    })
-    
+    e.GET("/health", healthHandler)
+
+    log.Printf("Swagger UI available at http://localhost:%s/swagger/index.html", cfg.Port)
+
     // Starting my server
-    log.Printf("🚀 Server starting on port %s", cfg.Port)
+    log.Printf("ðŸš€ Server starting on port %s", cfg.Port)
     if err := e.Start(":" + cfg.Port); err != nil {
         log.Fatalf("Failed to start server: %v", err)
     }
+}
+
+// Health godoc
+// @Summary Health check
+// @Tags Health
+// @Produce json
+// @Success 200 {object} models.HealthResponse
+// @Router /health [get]
+func healthHandler(c echo.Context) error {
+	return c.JSON(http.StatusOK, models.HealthResponse{Status: "ok"})
 }

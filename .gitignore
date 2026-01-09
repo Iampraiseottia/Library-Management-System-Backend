@@ -1,0 +1,9 @@
+.env
+.env.*
+
+# Build artifacts
+*.exe
+*.exe~
+*.out
+*.test
+*.dll

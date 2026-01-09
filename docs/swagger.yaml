@@ -1,0 +1,545 @@
+
+basePath: /
+definitions:
+  models.Book:
+    properties:
+      author:
+        type: string
+      available_copies:
+        type: integer
+      category:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      publish_year:
+        type: integer
+      status:
+        type: string
+      title:
+        type: string
+      total_copies:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  models.BookCreateRequest:
+    properties:
+      author:
+        type: string
+      category:
+        type: string
+      publish_year:
+        type: integer
+      title:
+        type: string
+      total_copies:
+        type: integer
+    required:
+    - author
+    - category
+    - title
+    type: object
+  models.BookUpdateRequest:
+    properties:
+      author:
+        type: string
+      category:
+        type: string
+      publish_year:
+        type: integer
+      status:
+        type: string
+      title:
+        type: string
+    type: object
+  models.BorrowRecord:
+    properties:
+      book_author:
+        type: string
+      book_id:
+        type: integer
+      book_title:
+        type: string
+      borrow_date:
+        type: string
+      borrower_id:
+        type: integer
+      borrower_name:
+        type: string
+      borrower_phone:
+        type: string
+      created_at:
+        type: string
+      due_date:
+        type: string
+      id:
+        type: integer
+      return_date:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.BorrowRequest:
+    properties:
+      book_id:
+        type: integer
+      borrower_id:
+        type: integer
+      due_date:
+        type: string
+    required:
+    - book_id
+    - borrower_id
+    - due_date
+    type: object
+  models.Borrower:
+    properties:
+      address:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      phone:
+        type: string
+      student_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.BorrowerCreateRequest:
+    properties:
+      address:
+        type: string
+      email:
+        type: string
+      name:
+        type: string
+      phone:
+        type: string
+      student_id:
+        type: string
+    required:
+    - name
+    - phone
+    type: object
+  models.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  models.HealthResponse:
+    properties:
+      status:
+        type: string
+    type: object
+  models.MessageResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  models.OverdueRecord:
+    properties:
+      book_author:
+        type: string
+      book_id:
+        type: integer
+      book_title:
+        type: string
+      borrow_date:
+        type: string
+      borrower_id:
+        type: integer
+      borrower_name:
+        type: string
+      borrower_phone:
+        type: string
+      created_at:
+        type: string
+      days_overdue:
+        type: integer
+      due_date:
+        type: string
+      id:
+        type: integer
+      return_date:
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: REST API for managing books, borrowers, and borrow records.
+  title: Library Management System API
+  version: 1.0.0
+paths:
+  /api/books:
+    get:
+      parameters:
+      - description: Search by title or author
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Book'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: List books
+      tags:
+      - Books
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Book create request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.BookCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Book'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Create a book
+      tags:
+      - Books
+  /api/books/{id}:
+    delete:
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Delete a book
+      tags:
+      - Books
+    get:
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Book'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Get a book by ID
+      tags:
+      - Books
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Book ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Book update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.BookUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Book'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Update a book
+      tags:
+      - Books
+  /api/borrowers:
+    get:
+      parameters:
+      - description: Search by name, phone, or email
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Borrower'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: List borrowers
+      tags:
+      - Borrowers
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Borrower create request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.BorrowerCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Borrower'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Create a borrower
+      tags:
+      - Borrowers
+  /api/borrowers/{id}:
+    get:
+      parameters:
+      - description: Borrower ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Borrower'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Get a borrower by ID
+      tags:
+      - Borrowers
+  /api/borrows:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.BorrowRecord'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: List active borrow records
+      tags:
+      - Borrows
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Borrow request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.BorrowRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.BorrowRecord'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Create a borrow record
+      tags:
+      - Borrows
+  /api/borrows/{id}/return:
+    put:
+      parameters:
+      - description: Borrow record ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.MessageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Return a borrowed book
+      tags:
+      - Borrows
+  /api/borrows/history/{borrowerId}:
+    get:
+      parameters:
+      - description: Borrower ID
+        in: path
+        name: borrowerId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.BorrowRecord'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Borrow history for a borrower
+      tags:
+      - Borrows
+  /api/borrows/overdue:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.OverdueRecord'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: List overdue borrow records
+      tags:
+      - Borrows
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.HealthResponse'
+      summary: Health check
+      tags:
+      - Health
+swagger: "2.0"

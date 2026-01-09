@@ -1,3 +1,4 @@
+
 package handlers
 
 import (
@@ -17,6 +18,16 @@ func NewBookHandler(repo *repository.BookRepository) *BookHandler {
     return &BookHandler{repo: repo}
 }
 
+// Create godoc
+// @Summary Create a book
+// @Tags Books
+// @Accept json
+// @Produce json
+// @Param request body models.BookCreateRequest true "Book create request"
+// @Success 201 {object} models.Book
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/books [post]
 func (h *BookHandler) Create(c echo.Context) error {
     var req models.BookCreateRequest
     if err := c.Bind(&req); err != nil {
@@ -35,6 +46,14 @@ func (h *BookHandler) Create(c echo.Context) error {
     return c.JSON(http.StatusCreated, book)
 }
 
+// GetAll godoc
+// @Summary List books
+// @Tags Books
+// @Produce json
+// @Param search query string false "Search by title or author"
+// @Success 200 {array} models.Book
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/books [get]
 func (h *BookHandler) GetAll(c echo.Context) error {
     search := c.QueryParam("search")
     books, err := h.repo.GetAll(search)
@@ -50,6 +69,16 @@ func (h *BookHandler) GetAll(c echo.Context) error {
     return c.JSON(http.StatusOK, books)
 }
 
+// GetByID godoc
+// @Summary Get a book by ID
+// @Tags Books
+// @Produce json
+// @Param id path int true "Book ID"
+// @Success 200 {object} models.Book
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/books/{id} [get]
 func (h *BookHandler) GetByID(c echo.Context) error {
     id, err := strconv.Atoi(c.Param("id"))
     if err != nil {
@@ -68,6 +97,17 @@ func (h *BookHandler) GetByID(c echo.Context) error {
     return c.JSON(http.StatusOK, book)
 }
 
+// Update godoc
+// @Summary Update a book
+// @Tags Books
+// @Accept json
+// @Produce json
+// @Param id path int true "Book ID"
+// @Param request body models.BookUpdateRequest true "Book update request"
+// @Success 200 {object} models.Book
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/books/{id} [put]
 func (h *BookHandler) Update(c echo.Context) error {
     id, err := strconv.Atoi(c.Param("id"))
     if err != nil {
@@ -87,6 +127,15 @@ func (h *BookHandler) Update(c echo.Context) error {
     return c.JSON(http.StatusOK, book)
 }
 
+// Delete godoc
+// @Summary Delete a book
+// @Tags Books
+// @Produce json
+// @Param id path int true "Book ID"
+// @Success 200 {object} models.MessageResponse
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/books/{id} [delete]
 func (h *BookHandler) Delete(c echo.Context) error {
     id, err := strconv.Atoi(c.Param("id"))
     if err != nil {

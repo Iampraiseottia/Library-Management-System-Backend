@@ -1,3 +1,4 @@
+
 package handlers
 
 import (
@@ -18,6 +19,16 @@ func NewBorrowerHandler(repo *repository.BorrowerRepository) *BorrowerHandler {
     return &BorrowerHandler{repo: repo}
 }
 
+// Create godoc
+// @Summary Create a borrower
+// @Tags Borrowers
+// @Accept json
+// @Produce json
+// @Param request body models.BorrowerCreateRequest true "Borrower create request"
+// @Success 201 {object} models.Borrower
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/borrowers [post]
 func (h *BorrowerHandler) Create(c echo.Context) error {
     var req models.BorrowerCreateRequest
     if err := c.Bind(&req); err != nil {
@@ -38,6 +49,14 @@ func (h *BorrowerHandler) Create(c echo.Context) error {
     return c.JSON(http.StatusCreated, borrower)
 }
 
+// GetAll godoc
+// @Summary List borrowers
+// @Tags Borrowers
+// @Produce json
+// @Param search query string false "Search by name, phone, or email"
+// @Success 200 {array} models.Borrower
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/borrowers [get]
 func (h *BorrowerHandler) GetAll(c echo.Context) error {
     search := c.QueryParam("search")
     log.Printf("GetAll borrowers with search: '%s'", search)
@@ -56,6 +75,16 @@ func (h *BorrowerHandler) GetAll(c echo.Context) error {
     return c.JSON(http.StatusOK, borrowers)
 }
 
+// GetByID godoc
+// @Summary Get a borrower by ID
+// @Tags Borrowers
+// @Produce json
+// @Param id path int true "Borrower ID"
+// @Success 200 {object} models.Borrower
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
+// @Router /api/borrowers/{id} [get]
 func (h *BorrowerHandler) GetByID(c echo.Context) error {
     id, err := strconv.Atoi(c.Param("id"))
     if err != nil {
